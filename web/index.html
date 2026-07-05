@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management Platform</title>
+    <!-- Inter Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- AUTHENTICATION VIEW -->
+    <div id="auth-view" class="auth-container">
+        <div class="auth-card">
+            <h1 id="auth-title">Student Management System</h1>
+            <p class="auth-subtitle">Sign in to access your dashboard</p>
+            
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter password">
+                </div>
+                <div id="login-error" class="error-message"></div>
+                <button type="submit" id="btn-login" class="btn-primary">Sign In</button>
+            </form>
+            
+            <!-- Signup Form (hidden by default) -->
+            <form id="signup-form" class="hidden">
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <input type="text" id="signup-username" required placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" required placeholder="Create password">
+                </div>
+                <div class="form-group">
+                    <label for="signup-role">Role</label>
+                    <select id="signup-role">
+                        <option value="TEACHER">Teacher</option>
+                        <option value="ADMIN">Administrator</option>
+                    </select>
+                </div>
+                <div id="signup-error" class="error-message"></div>
+                <button type="submit" id="btn-signup-submit" class="btn-primary">Create Account</button>
+            </form>
+            
+            <div class="auth-toggle">
+                <p id="toggle-text">Don't have an account? <a href="#" id="link-toggle-auth">Sign Up</a></p>
+            </div>
+            
+            <div class="demo-credentials">
+                <p class="demo-title">Demo Credentials</p>
+                <p>Username: <strong>admin</strong> | Password: <strong>admin123</strong> (Admin)</p>
+                <p>Username: <strong>teacher</strong> | Password: <strong>teacher123</strong> (Teacher)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION VIEW -->
+    <div id="app-view" class="app-container hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>SMS Portal</h2>
+                <div class="user-badge">
+                    <span id="nav-username">username</span>
+                    <span id="nav-role" class="badge">role</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#" id="menu-dashboard" class="menu-item active">Dashboard</a>
+                <a href="#" id="menu-students" class="menu-item">Students</a>
+                <a href="#" id="menu-attendance" class="menu-item">Attendance</a>
+                <a href="#" id="menu-assignments" class="menu-item">Assignments</a>
+                <a href="#" id="menu-assessments" class="menu-item">Assessments</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-logout" class="btn-secondary">Log Out</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="content-header">
+                <h1 id="view-title">Dashboard Overview</h1>
+                <p id="view-subtitle" class="text-secondary">Summary stats and performance infographics</p>
+            </header>
+
+            <!-- PANELS CONTAINER -->
+            <div class="panels-container">
+                
+                <!-- 1. DASHBOARD PANEL -->
+                <section id="panel-dashboard" class="content-panel">
+                    <!-- KPI cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Total Enrolled Students</span>
+                            <span id="kpi-total-students" class="kpi-value">0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Daily Attendance Rate</span>
+                            <span id="kpi-attendance-rate" class="kpi-value">0%</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Assignments Released</span>
+                            <span id="kpi-assignments-count" class="kpi-value">0</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Average Assessment Score</span>
+                            <span id="kpi-avg-score" class="kpi-value">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Infographics Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3>Overall Grade Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="chart-grade-dist"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Student Attendance Rates</h3>
+                            <div class="chart-container">
+                                <canvas id="chart-attendance-rate"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Assignment Class Averages</h3>
+                            <div class="chart-container">
+                                <canvas id="chart-assignment-avg"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Assessment Results</h3>
+                            <div class="chart-container">
+                                <canvas id="chart-assessment-avg"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. STUDENTS PANEL -->
+                <section id="panel-students" class="content-panel hidden">
+                    <div class="section-actions">
+                        <button id="btn-show-add-student" class="btn-primary">Add New Student</button>
+                    </div>
+
+                    <!-- Add/Edit Student Form Modal-like card -->
+                    <div id="student-form-card" class="card form-card hidden">
+                        <h3 id="student-form-title">Add Student Record</h3>
+                        <form id="student-form">
+                            <input type="hidden" id="student-id">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="student-name">Full Name</label>
+                                    <input type="text" id="student-name" required placeholder="Enter full name">
+                                </div>
+                                <div class="form-group">
+                                    <label for="student-email">Email Address</label>
+                                    <input type="email" id="student-email" required placeholder="Enter email address">
+                                </div>
+                            </div>
+                            <div class="form-buttons">
+                                <button type="submit" id="btn-save-student" class="btn-primary">Save Student</button>
+                                <button type="button" id="btn-cancel-student" class="btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Students List Table -->
+                    <div class="table-card">
+                        <table id="table-students">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email Address</th>
+                                    <th>Enrollment Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="list-students-body">
+                                <!-- Dynamic entries -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 3. ATTENDANCE PANEL -->
+                <section id="panel-attendance" class="content-panel hidden">
+                    <div class="filter-bar">
+                        <div class="form-group row-group">
+                            <label for="attendance-date">Attendance Date</label>
+                            <input type="date" id="attendance-date">
+                        </div>
+                        <button id="btn-load-attendance" class="btn-secondary">Load Roll</button>
+                    </div>
+
+                    <div class="table-card mt-4">
+                        <table id="table-attendance">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>Attendance Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="list-attendance-body">
+                                <!-- Dynamic entries with status radio selectors -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="section-actions mt-4 text-right">
+                        <button id="btn-save-attendance" class="btn-primary">Submit Daily Attendance</button>
+                    </div>
+                </section>
+
+                <!-- 4. ASSIGNMENTS PANEL -->
+                <section id="panel-assignments" class="content-panel hidden">
+                    <div class="columns-layout">
+                        <!-- Left Column: Assignment management -->
+                        <div class="col-left">
+                            <div class="card form-card">
+                                <h3>Create New Assignment</h3>
+                                <form id="assignment-form">
+                                    <div class="form-group">
+                                        <label for="assignment-title">Assignment Title</label>
+                                        <input type="text" id="assignment-title" required placeholder="e.g. Database Design Part 1">
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="assignment-due-date">Due Date</label>
+                                            <input type="date" id="assignment-due-date" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="assignment-points">Max Points</label>
+                                            <input type="number" id="assignment-points" required min="1" placeholder="100">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-primary w-full">Create Assignment</button>
+                                </form>
+                            </div>
+
+                            <div class="table-card mt-4">
+                                <h3>Assignments List</h3>
+                                <table id="table-assignments">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Due Date</th>
+                                            <th>Max Pts</th>
+                                            <th>Manage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="list-assignments-body">
+                                        <!-- Dynamic assignments -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Grades for selected assignment -->
+                        <div class="col-right">
+                            <div class="card list-grades-card">
+                                <h3 id="submission-header-title">Select an Assignment to Enter Grades</h3>
+                                <div id="submissions-container" class="hidden">
+                                    <table id="table-submissions">
+                                        <thead>
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Submitted Score</th>
+                                                <th>Max Points</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="list-submissions-body">
+                                            <!-- Dynamic student rows to grade -->
+                                        </tbody>
+                                    </table>
+                                    <div class="section-actions mt-4 text-right">
+                                        <button id="btn-save-submissions" class="btn-primary">Save Assignment Scores</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. ASSESSMENTS PANEL -->
+                <section id="panel-assessments" class="content-panel hidden">
+                    <div class="columns-layout">
+                        <!-- Left Column: Assessment management -->
+                        <div class="col-left">
+                            <div class="card form-card">
+                                <h3>Create New Assessment</h3>
+                                <form id="assessment-form">
+                                    <div class="form-group">
+                                        <label for="assessment-title">Assessment Title</label>
+                                        <input type="text" id="assessment-title" required placeholder="e.g. Midterm Exam">
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="assessment-date">Assessment Date</label>
+                                            <input type="date" id="assessment-date" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="assessment-points">Max Points</label>
+                                            <input type="number" id="assessment-points" required min="1" placeholder="100">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-primary w-full">Create Assessment</button>
+                                </form>
+                            </div>
+
+                            <div class="table-card mt-4">
+                                <h3>Assessments List</h3>
+                                <table id="table-assessments">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Date</th>
+                                            <th>Max Pts</th>
+                                            <th>Manage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="list-assessments-body">
+                                        <!-- Dynamic assessments -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Grades for selected assessment -->
+                        <div class="col-right">
+                            <div class="card list-grades-card">
+                                <h3 id="grades-header-title">Select an Assessment to Enter Grades</h3>
+                                <div id="grades-container" class="hidden">
+                                    <table id="table-grades">
+                                        <thead>
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Obtained Score</th>
+                                                <th>Max Points</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="list-grades-body">
+                                            <!-- Dynamic student rows to grade -->
+                                        </tbody>
+                                    </table>
+                                    <div class="section-actions mt-4 text-right">
+                                        <button id="btn-save-grades" class="btn-primary">Save Assessment Grades</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MAIN CLIENT LOGIC -->
+    <script src="app.js"></script>
+</body>
+</html>
